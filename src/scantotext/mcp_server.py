@@ -38,6 +38,25 @@ def ocr_document(path: str, lang: str = "ara+eng", psm: int = 3, force_ocr: bool
             "pages": r.pages, "method": r.method, "warnings": r.warnings}
 
 
+def _safe(fn):
+    """Report the real reason a tool failed (e.g. 'outside the authorized directories') instead of a generic error."""
+    import functools
+    try:
+        from mcp.server.fastmcp.exceptions import ToolError
+    except ImportError:
+        from mcp.server.mcpserver.exceptions import ToolError
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except ToolError:
+            raise
+        except Exception as e:  # noqa: BLE001 - deliberately broad: every failure becomes a readable tool error
+            raise ToolError(f"{type(e).__name__}: {e}") from None
+    return wrapper
+
+
 def main() -> None:
     try:
         from mcp.server.fastmcp import FastMCP
@@ -52,7 +71,7 @@ def main() -> None:
     TESSDATA[0] = a.tessdata
     mcp = FastMCP("scantotext")
     for fn in (list_ocr_languages, ocr_document):
-        mcp.tool()(fn)
+        mcp.tool()(_safe(fn))
     mcp.run(transport="stdio")
 
 

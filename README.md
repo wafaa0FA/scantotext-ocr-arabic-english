@@ -1,5 +1,7 @@
 # ScanToText — Offline Arabic + English OCR
 
+[![CI](https://github.com/wafaa0FA/scantotext-ocr-arabic-english/actions/workflows/ci.yml/badge.svg)](https://github.com/wafaa0FA/scantotext-ocr-arabic-english/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+
 Extract text from **images and scanned PDFs** with your local [Tesseract](https://github.com/tesseract-ocr/tesseract) install. Arabic and English out of the box (`ara+eng`), per-file confidence scores, batch folders, and nothing ever leaves your machine. No Python OCR package needed: ScanToText calls the `tesseract` program directly.
 
 ![demo](docs/demo.png)
@@ -11,7 +13,7 @@ Extract text from **images and scanned PDFs** with your local [Tesseract](https:
 
 ## Install and run
 ```bash
-git clone <repo-url> && cd ScanToText
+git clone https://github.com/wafaa0FA/scantotext-ocr-arabic-english.git && cd scantotext-ocr-arabic-english
 python -m pip install -e .
 python -m scantotext demo
 ```
@@ -41,6 +43,26 @@ pip install -e ".[mcp]"
 scantotext-mcp --allow ~/scans --tessdata ~/tessdata
 ```
 Tools: `ocr_document` (returns truncated text, confidence, warnings) and `list_ocr_languages`. Read-only: nothing is written and paths must be inside allowed directories. The CLI works without MCP.
+
+### MCP client configuration
+Install the package with its MCP extra into the Python your client will use (`python -m pip install -e ".[mcp]"`), then register the server. `python -m scantotext.mcp_server` works on Windows, macOS and Linux without relying on PATH.
+
+**Claude Desktop** (`claude_desktop_config.json`):
+```json
+{
+  "mcpServers": {
+    "scantotext": {
+      "command": "python",
+      "args": ["-m", "scantotext.mcp_server", "--allow", "/path/to/folder"]
+    }
+  }
+}
+```
+**Claude Code:** `claude mcp add scantotext -- python -m scantotext.mcp_server --allow /path/to/folder`
+
+Any other stdio MCP client takes the same command and arguments. Use an absolute path to the right interpreter (for example your virtual environment's `python`) if `python` is not the one with ScanToText installed. `--allow` may be repeated; `SCANTOTEXT_ALLOWED_DIRS` (path-separator list) is an alternative. With no allowed directory the server refuses every path.
+
+**What was verified** (real stdio sessions, see `tests/test_mcp.py`): the server starts, tools are discovered, tools return structured results on the bundled sample data, paths outside the allowed directories are refused with a readable reason and no side effect. Both tools are read-only.
 
 ## Supported formats and limitations
 - Images: PNG, JPEG, TIFF (first page), BMP, WebP. PDFs: text-layer extraction, or OCR of **embedded page images** (typical for scanners). Vector-only pages without text or images produce a warning (no rasterizer is bundled).
