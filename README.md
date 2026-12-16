@@ -51,6 +51,7 @@ Tools: `ocr_document` (returns truncated text, confidence, warnings) and `list_o
 
 ## Tests and benchmark
 ```bash
+python -m pip install -e ".[dev]"     # test dependencies (pytest, mcp)
 python -m pytest -q           # 15 tests; Tesseract-dependent tests skip if Tesseract/language data are missing
 python benchmarks/bench.py --write
 ```
