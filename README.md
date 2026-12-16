@@ -70,9 +70,12 @@ Any other stdio MCP client takes the same command and arguments. Use an absolute
 - Images: PNG, JPEG, TIFF (first page), BMP, WebP. PDFs: text-layer extraction, or OCR of **embedded page images** (typical for scanners). Vector-only pages without text or images produce a warning (no rasterizer is bundled).
 - Quality depends heavily on scan quality (300 dpi recommended), language data and page layout. Handwriting, tables, curved pages and multi-column layouts are not handled specially.
 - Arabic: digits (Arabic-Indic) are misread more often; one benchmark finding was that clean 36 px Arabic lines sometimes returned **empty** output while 20 px text read almost perfectly. If a page looks empty try `--psm 6` or `--psm 7`, different resolution, or `tessdata_best`. Always proofread.
-- Arabic results depend on the font and the language data. In GitHub Actions on Ubuntu (apt `tesseract-ocr-ara`), a test image rendered with DejaVu Sans returned no text even when `tesseract` was called directly, so that one Arabic test is skipped there (English OCR tests run on all platforms). On macOS runners the test is skipped (no Arabic-capable font in the test's list). Arabic OCR was verified only on Windows, with Arial-rendered text and `tessdata_fast`.
+- Arabic results depend on the font and the language data. In GitHub Actions on Ubuntu (apt `tesseract-ocr-ara`), a test image rendered with DejaVu Sans returned no text even when `tesseract` was called directly, so that one Arabic test is skipped there (English OCR tests run on all platforms). On macOS runners the test is skipped too (no Arabic-capable font in the test's list). Arabic OCR was verified by hand only on a Windows development machine, with Arial-rendered text and `tessdata_fast`; CI skips that test on all three systems.
 - Output is plain text in Tesseract's logical order; right-to-left display depends on your viewer.
 - Upscaling is not applied by default (it hurt Arabic in benchmarks).
+
+## Platform support
+GitHub Actions installs the package, runs the test suite and runs the demo on **Ubuntu, Windows and macOS** with **Python 3.10, 3.12 and 3.13** (9 jobs) on every push; all 9 jobs passed on the commit that added this section (Ubuntu 15 passed / 1 skipped, Windows 15 passed / 1 skipped, macOS 15 passed / 1 skipped). The CI badge at the top shows the current status. Other Python versions and operating-system releases were not tested. CI installs Tesseract and the Arabic data on each system. One Arabic rendering test is skipped on all three because it depends on the font and data (see Limitations); the English OCR tests ran everywhere. Arabic accuracy was checked by hand only on a Windows development machine.
 
 ## Tests and benchmark
 ```bash
