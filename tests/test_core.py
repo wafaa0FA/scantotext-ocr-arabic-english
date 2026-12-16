@@ -142,7 +142,7 @@ def test_arabic_recognition(tmp_path):
     im.save(tmp_path / "ar.png")
     r = core.ocr_file(tmp_path / "ar.png", lang="ara+eng")
     import subprocess
-    raw = subprocess.run(["tesseract", str(tmp_path / "ar.png"), "-", "-l", "ara", "--psm", "3"], capture_output=True, text=True)
+    raw = subprocess.run([core.find_tesseract(), str(tmp_path / "ar.png"), "-", "-l", "ara", "--psm", "3"], capture_output=True, text=True, encoding="utf-8")
     diag = f"font={font_path} im={im.size} warnings={r.warnings} raw_ara={raw.stdout!r} raw_err={raw.stderr[-200:]!r}"
     assert "مستحق" in r.text, diag
 
