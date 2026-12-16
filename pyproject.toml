@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scantotext"
+version = "0.1.0"
+description = "Offline Arabic and English OCR using local Tesseract"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "pillow>=10",
+    "pypdf>=4"
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2", "reportlab>=4", "arabic-reshaper", "python-bidi"]
+dev = ["pytest>=7", "mcp>=1.2", "reportlab>=4", "arabic-reshaper", "python-bidi"]
+
+[project.scripts]
+scantotext = "scantotext.cli:main"
+scantotext-mcp = "scantotext.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
