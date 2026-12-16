@@ -11,6 +11,8 @@ Extract text from **images and scanned PDFs** with your local [Tesseract](https:
 1. Tesseract 5 — Windows: `winget install UB-Mannheim.TesseractOCR`; macOS: `brew install tesseract tesseract-lang`; Linux: `apt install tesseract-ocr tesseract-ocr-ara`.
 2. Language data for what you need. Check with `scantotext langs`. If `ara` is missing, download `ara.traineddata` from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) into a folder and pass `--tessdata FOLDER` (or set `TESSDATA_PREFIX`). Use [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) for higher accuracy at lower speed.
 
+The benchmark and the Arabic tests need the `ara` language data from step 2 (tests that need Tesseract or a language skip automatically when it is missing; the benchmark stops with an explanatory error).
+
 ## Install and run
 ```bash
 git clone https://github.com/wafaa0FA/scantotext-ocr-arabic-english.git && cd scantotext-ocr-arabic-english
